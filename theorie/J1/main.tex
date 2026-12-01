@@ -1,0 +1,710 @@
+
+\documentclass[11pt,a4paper]{article}
+
+% ========================================
+% ENCODAGE ET LANGUE
+% ========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+
+% ========================================
+% MISE EN PAGE
+% ========================================
+\usepackage[
+    top=2cm,
+    bottom=2cm,
+    left=2.2cm,
+    right=2.2cm
+]{geometry}
+
+\usepackage{setspace}
+\setstretch{1.08}
+
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+
+% ========================================
+% MATHEMATIQUES
+% ========================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+
+% ========================================
+% COULEURS ET LIENS
+% ========================================
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{bleufonce}{RGB}{25,55,95}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=bleufonce,
+    urlcolor=bleufonce
+}
+
+% ========================================
+% TITRES
+% ========================================
+\titleformat{\section}
+{\large\bfseries\color{bleufonce}}
+{\thesection.}{0.6em}{}
+
+\titleformat{\subsection}
+{\normalsize\bfseries}
+{\thesubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+
+% ========================================
+% EN-TETE ET PIED DE PAGE
+% ========================================
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\small Projet P1 -- SFM}
+\fancyhead[R]{\small Jalon J1}
+
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ========================================
+% DOCUMENT
+% ========================================
+\begin{document}
+
+
+% ==========================================
+% PAGE DE GARDE — NOTE DE CADRAGE J1
+% ==========================================
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+
+    % Logo de l'université
+    \includegraphics[width=0.40\textwidth]
+    {Digital_logo_Université_d'Évry.png}
+
+    \vspace{0.8cm}
+
+    {\Large\textbf{Université Paris-Saclay}}\\[0.2cm]
+    {\large Université d'Évry Paris-Saclay}\\[0.5cm]
+
+    {\large Master 2 -- E3A}\\[0.2cm]
+    {\large Systèmes Automatiques Mobiles (SAM)}
+
+    \vfill
+
+    {\Large\textsc{Note de cadrage}}\\[0.3cm]
+    {\large\textbf{Jalon J1 -- Projet P1}}
+
+    \vspace{0.5cm}
+
+    \rule{\linewidth}{0.8pt}\\[0.5cm]
+
+    {\LARGE\bfseries
+    Observateur polytopique de profondeur
+    \par}
+
+    \vspace{0.3cm}
+
+    {\large
+    Structure from Motion (SFM)
+    \par}
+
+    \vspace{0.4cm}
+
+    {\normalsize
+    Méthode, hypothèses et plan
+    de validation expérimentale
+    \par}
+
+    \vspace{0.5cm}
+
+    \rule{\linewidth}{0.8pt}
+
+    \vfill
+
+    % Étudiants et encadrant
+    \noindent
+    \begin{minipage}[t]{0.50\textwidth}
+        \raggedright
+        \textbf{Réalisé par :}\\[0.5cm]
+        ABID Oussama\\
+        Naim Rouaz\\
+        Ziad Boudjema\\
+        Hamady Bolly\\
+        Abdennour Rebai\\
+        Oussama Zahraoui
+    \end{minipage}
+    \hfill
+
+
+    \vfill
+
+    {\large\textbf{Année universitaire}}\\[0.2cm]
+    {\large 2026 -- 2027}
+
+\end{titlepage}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+% ========================================
+\section{Contexte et problématique}
+% ========================================
+
+L'estimation de la profondeur d'un point
+observé par une caméra constitue un
+problème fondamental en vision robotique.
+
+Avec une caméra monoculaire, les
+coordonnées d'un point dans l'image ne
+permettent pas, à elles seules, de
+déterminer directement sa profondeur.
+
+La méthode \emph{Structure from Motion}
+(SFM) exploite le mouvement relatif entre
+la caméra et la scène afin d'obtenir des
+informations sur la structure
+tridimensionnelle de l'environnement.
+
+Dans ce projet, l'objectif est d'étudier
+un observateur de profondeur fondé sur
+une représentation polytopique de type
+Takagi--Sugeno (TS).
+
+Cette approche permet de représenter
+la dynamique non linéaire du système
+à partir d'une famille de matrices
+sommets et d'envisager la synthèse
+de gains d'observation à l'aide
+d'inégalités matricielles linéaires
+(LMI).
+
+% ========================================
+\section{Objectifs du projet}
+% ========================================
+
+Les objectifs principaux sont :
+
+\begin{enumerate}[leftmargin=1.5cm,
+                   itemsep=3pt]
+    \item Établir le modèle cinématique
+    d'un point fixe observé par une
+    caméra mobile.
+
+    \item Construire une représentation
+    quasi-LPV et polytopique TS du modèle.
+
+    \item Étudier un observateur permettant
+    d'estimer la profondeur inverse.
+
+    \item Examiner les conditions
+    d'observabilité et de stabilité.
+
+    \item Reproduire les résultats
+    numériques fournis dans les
+    chapitres de référence.
+
+    \item Préparer une validation
+    expérimentale utilisant un drone
+    Tello et un système Vicon.
+\end{enumerate}
+
+% ========================================
+\section{Modélisation mathématique}
+% ========================================
+
+\subsection{Projection perspective}
+
+Considérons un point fixe de
+l'environnement, exprimé dans
+le repère de la caméra :
+
+\begin{equation}
+P_c =
+\begin{bmatrix}
+X & Y & Z
+\end{bmatrix}^{T}.
+\end{equation}
+
+Ses coordonnées normalisées dans
+le plan image sont :
+
+\begin{equation}
+x=\frac{X}{Z},
+\qquad
+y=\frac{Y}{Z}.
+\end{equation}
+
+Afin de faciliter la formulation
+du problème d'observation,
+on introduit la profondeur inverse :
+
+\begin{equation}
+\boxed{\chi=\frac{1}{Z}}.
+\end{equation}
+
+Le vecteur d'état est alors :
+
+\begin{equation}
+q=
+\begin{bmatrix}
+x & y & \chi
+\end{bmatrix}^{T}.
+\end{equation}
+
+La sortie mesurée est constituée
+des coordonnées normalisées du point :
+
+\begin{equation}
+s=
+\begin{bmatrix}
+x\\y
+\end{bmatrix}
+=Cq,
+\qquad
+C=
+\begin{bmatrix}
+1&0&0\\
+0&1&0
+\end{bmatrix}.
+\end{equation}
+
+La profondeur inverse $\chi$ n'est
+pas directement mesurée.
+
+\subsection{Cinématique du point}
+
+On note :
+
+\begin{equation}
+v=
+\begin{bmatrix}
+v_x&v_y&v_z
+\end{bmatrix}^{T},
+\qquad
+\omega=
+\begin{bmatrix}
+\omega_x&\omega_y&\omega_z
+\end{bmatrix}^{T},
+\end{equation}
+
+les vitesses linéaire et angulaire
+de la caméra, exprimées dans son repère.
+
+Pour un point fixe de la scène,
+sa dynamique dans le repère caméra
+s'écrit :
+
+\begin{equation}
+\dot P_c=-v-\omega\times P_c.
+\end{equation}
+
+En dérivant les coordonnées
+normalisées, on obtient :
+
+\begin{align}
+\dot x={}&
+(xv_z-v_x)\chi
++xy\omega_x \nonumber\\
+&-(1+x^2)\omega_y+y\omega_z,
+\\[3pt]
+\dot y={}&
+(yv_z-v_y)\chi
++(1+y^2)\omega_x \nonumber\\
+&-xy\omega_y-x\omega_z,
+\\[3pt]
+\dot\chi={}&
+v_z\chi^2+
+(y\omega_x-x\omega_y)\chi.
+\end{align}
+
+Ces équations montrent que
+l'évolution de la profondeur
+inverse dépend du mouvement
+de la caméra.
+
+% ========================================
+\section{Représentation polytopique TS}
+% ========================================
+
+\subsection{Paramètres de prémisse}
+
+On introduit les paramètres :
+
+\begin{align}
+p_1 &= xv_z-v_x,\\
+p_2 &= yv_z-v_y,\\
+p_3 &= v_z\chi+y\omega_x-x\omega_y.
+\end{align}
+
+La dynamique peut alors être
+représentée sous la forme :
+
+\begin{equation}
+\dot q=A(p)q+B(s)\omega,
+\end{equation}
+
+avec :
+
+\begin{equation}
+A(p)=
+\begin{bmatrix}
+0&0&p_1\\
+0&0&p_2\\
+0&0&p_3
+\end{bmatrix},
+\end{equation}
+
+et :
+
+\begin{equation}
+B(s)=
+\begin{bmatrix}
+xy&-(1+x^2)&y\\
+1+y^2&-xy&-x\\
+0&0&0
+\end{bmatrix}.
+\end{equation}
+
+Cette représentation est
+quasi-LPV, puisque le paramètre
+$p_3$ dépend de l'état inconnu
+$\chi$.
+
+\subsection{Décomposition polytopique}
+
+En supposant les trois paramètres
+bornés :
+
+\begin{equation}
+p_j\in[\underline p_j,\overline p_j],
+\qquad j=1,2,3,
+\end{equation}
+
+on obtient huit sommets,
+correspondant aux combinaisons
+des bornes des trois paramètres.
+
+La matrice dynamique s'écrit :
+
+\begin{equation}
+\boxed{
+A(p)=\sum_{i=1}^{8}h_i(p)A_i
+}
+\end{equation}
+
+où les fonctions de pondération
+satisfont, dans le domaine admissible :
+
+\begin{equation}
+h_i(p)\geq0,
+\qquad
+\sum_{i=1}^{8}h_i(p)=1.
+\end{equation}
+
+Ces propriétés garantissent
+que la matrice dynamique appartient
+à l'enveloppe convexe des sommets.
+
+% ========================================
+\section{Principe de l'observateur}
+% ========================================
+
+L'observateur polytopique étudié
+repose sur une interpolation
+des modèles sommets et sur
+une correction utilisant l'écart
+entre la sortie mesurée et
+la sortie estimée.
+
+Une structure d'observation est :
+
+\begin{equation}
+\begin{aligned}
+\dot{\hat q}={}&
+\sum_{i=1}^{8}h_i(\hat p)
+\left[
+A_i\hat q+
+L_i(s-C\hat q)
+\right]\\
+&+B(s)\omega,
+\end{aligned}
+\end{equation}
+
+où :
+
+\begin{itemize}[leftmargin=1.5cm,
+                 itemsep=2pt]
+    \item $\hat q$ est l'état estimé ;
+    \item $L_i$ est le gain du sommet $i$ ;
+    \item $\hat p$ désigne les paramètres
+    calculés à partir de l'estimation ;
+    \item $s-C\hat q$ est l'innovation.
+\end{itemize}
+
+L'erreur d'estimation est définie par :
+
+\begin{equation}
+e=q-\hat q.
+\end{equation}
+
+L'objectif est d'obtenir :
+
+\begin{equation}
+\lim_{t\to\infty}e_\chi(t)=0,
+\end{equation}
+
+sous des hypothèses appropriées
+d'observabilité, de mouvement
+et de stabilité.
+
+Les gains peuvent être étudiés
+à l'aide de conditions LMI.
+La faisabilité numérique d'une
+formulation relâchée ne constitue
+cependant pas, à elle seule,
+une preuve de convergence.
+
+% ========================================
+\section{Hypothèses de travail}
+% ========================================
+
+Les hypothèses retenues pour
+l'étude initiale sont les suivantes :
+
+\begin{enumerate}[leftmargin=1.5cm,
+                   itemsep=3pt]
+    \item La caméra est modélisée
+    par une projection perspective.
+
+    \item Le point observé est fixe
+    dans le repère du monde.
+
+    \item Le point reste visible
+    pendant la période d'observation.
+
+    \item La profondeur est strictement
+    positive : $Z>0$.
+
+    \item Les vitesses de la caméra
+    sont disponibles ou estimées.
+
+    \item Les paramètres de prémisse
+    restent dans un domaine borné
+    lors de l'application des
+    garanties polytopiques.
+
+    \item Le mouvement fournit une
+    excitation suffisante pour rendre
+    la profondeur observable.
+\end{enumerate}
+
+En particulier, une rotation pure
+de la caméra autour de son centre
+ne fournit pas d'information
+suffisante sur la profondeur
+d'un point fixe.
+
+% ========================================
+\section{Mesures et données nécessaires}
+% ========================================
+
+La mise en oeuvre expérimentale
+nécessitera les informations suivantes :
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}
+{>{\bfseries}p{3.1cm}X}
+\toprule
+Donnée & Utilisation\\
+\midrule
+Images caméra &
+Détection et suivi des points visuels\\
+
+Calibration caméra &
+Conversion des pixels en coordonnées
+normalisées\\
+
+Vitesses linéaires &
+Calcul des paramètres de prémisse
+et propagation du modèle\\
+
+Vitesses angulaires &
+Calcul de la dynamique de rotation\\
+
+Horodatages &
+Synchronisation des mesures\\
+
+Poses Vicon &
+Construction d'une référence de
+validation indépendante\\
+
+Position des points &
+Calcul de la profondeur de référence,
+si leur géométrie est connue\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le système Vicon servira à
+évaluer les performances de
+l'estimation. Il ne sera pas
+utilisé comme mesure directe
+de profondeur dans l'observateur.
+
+% ========================================
+\section{Démarche de validation}
+% ========================================
+
+La validation est organisée
+en trois phases.
+
+\subsection{Phase 1 : simulation}
+
+Reproduire les modèles et les
+simulations MATLAB fournis.
+
+Vérifier notamment :
+
+\begin{itemize}[leftmargin=1.5cm,
+                 itemsep=2pt]
+    \item la concordance entre
+    les modèles non linéaire et TS ;
+    \item le respect des bornes
+    polytopiques ;
+    \item la faisabilité des LMI ;
+    \item la convergence des erreurs ;
+    \item l'influence du choix des gains.
+\end{itemize}
+
+\subsection{Phase 2 : acquisition}
+
+Préparer un protocole de vol
+Tello avec acquisition des images
+et des données de mouvement,
+en présence du système Vicon.
+
+Les trajectoires envisagées
+devront assurer une excitation
+suffisante tout en conservant
+le point visuel dans le champ
+de la caméra.
+
+\subsection{Phase 3 : évaluation}
+
+Comparer la profondeur estimée
+à une référence reconstruite
+à partir des données Vicon
+et de la géométrie connue.
+
+Les indicateurs envisagés sont :
+
+\begin{equation}
+\mathrm{RMSE}_{\chi}
+=
+\sqrt{
+\frac{1}{N}
+\sum_{k=1}^{N}
+(\hat\chi_k-\chi_k)^2
+},
+\end{equation}
+
+ainsi que l'erreur finale,
+le temps de convergence et
+la sensibilité au bruit.
+
+% ========================================
+\section{Limites et points de vigilance}
+% ========================================
+
+Plusieurs difficultés devront
+être prises en compte :
+
+\begin{itemize}[leftmargin=1.5cm,
+                 itemsep=3pt]
+    \item Une excitation insuffisante
+    peut empêcher l'estimation
+    de la profondeur.
+
+    \item Une sortie du domaine
+    polytopique peut rendre
+    certains poids négatifs.
+
+    \item Les vitesses mesurées
+    peuvent être bruitées.
+
+    \item Les erreurs de calibration
+    et de synchronisation peuvent
+    dégrader l'estimation.
+
+    \item Une LMI numériquement
+    faisable ne garantit pas
+    automatiquement la stabilité
+    du système quasi-LPV réel.
+\end{itemize}
+
+% ========================================
+\section{Livrables du jalon J1}
+% ========================================
+
+Le jalon J1 comprend :
+
+\begin{enumerate}[leftmargin=1.5cm,
+                   itemsep=3pt]
+    \item Une note de cadrage
+    présentant la méthode,
+    les hypothèses et les mesures.
+
+    \item Un document de reproduction
+    des résultats des chapitres
+    de référence, avec analyse
+    des écarts et des limites.
+
+    \item Un protocole de vol
+    prévu pour la validation Vicon.
+
+    \item Un dépôt GitHub contenant
+    les codes, documents et résultats,
+    avec le repère \texttt{theorie}.
+\end{enumerate}
+
+% ========================================
+\section{Conclusion}
+% ========================================
+
+Le projet vise à développer et
+valider une méthode d'estimation
+de profondeur monoculaire fondée
+sur un observateur polytopique
+Takagi--Sugeno.
+
+La formulation quasi-LPV permet
+de représenter la cinématique
+non linéaire à l'aide de modèles
+sommets et de préparer la synthèse
+des gains d'observation.
+
+La suite du travail consistera
+à analyser les résultats numériques,
+à définir précisément le protocole
+expérimental et à préparer
+l'intégration logicielle.
+
+\end{document}

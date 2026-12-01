@@ -1,0 +1,453 @@
+
+\documentclass[11pt,a4paper]{article}
+
+% ========================================
+% PACKAGES
+% ========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage[
+    top=2cm,
+    bottom=2cm,
+    left=2.2cm,
+    right=2.2cm
+]{geometry}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{bleufonce}{RGB}{25,55,95}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Projet P1 -- SFM}
+\fancyhead[R]{Jalon J1}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+% ========================================
+% TITRE
+% ========================================
+\begin{center}
+
+{\Large\bfseries Université Paris-Saclay}\\[0.2cm]
+
+Master 2 -- Systèmes Automatiques Mobiles
+
+\vspace{0.8cm}
+
+{\LARGE\bfseries
+Protocole expérimental Tello/Vicon}
+
+\vspace{0.3cm}
+
+{\large
+Observateur polytopique de profondeur}
+
+\vspace{0.2cm}
+
+{\large
+Jalon J1 -- Projet P1}
+
+\vspace{0.5cm}
+
+
+\end{center}
+
+\vspace{0.5cm}
+
+% ========================================
+\section{Objectif de l'expérimentation}
+% ========================================
+
+L'objectif de cette expérimentation est
+de préparer la validation d'un observateur
+polytopique de profondeur fondé sur la
+méthode Structure from Motion (SFM).
+
+L'observateur estime la profondeur inverse
+d'un point visuel fixe à partir de son
+mouvement apparent dans l'image et du
+mouvement de la caméra.
+
+Le système Vicon fournira une référence
+géométrique indépendante permettant
+d'évaluer la précision de l'estimation.
+
+Les essais décrits dans ce document
+constituent un protocole prévisionnel.
+Ils n'ont pas encore été réalisés.
+
+% ========================================
+\section{Plateforme expérimentale}
+% ========================================
+
+La plateforme envisagée comprend :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item un drone Tello équipé
+    d'une caméra monoculaire ;
+    \item un système de capture
+    de mouvement Vicon ;
+    \item un ordinateur assurant
+    l'acquisition des données ;
+    \item une cible visuelle fixe
+    dans l'environnement ;
+    \item des outils MATLAB et Python
+    pour l'analyse hors ligne.
+\end{itemize}
+
+Le système Vicon sera utilisé
+pour reconstruire la position et
+l'orientation de la caméra.
+
+La cible devra être fixe et
+géométriquement localisable
+dans le repère du laboratoire.
+
+% ========================================
+\section{Grandeurs à mesurer}
+% ========================================
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}
+{>{\bfseries}p{3cm}X}
+\toprule
+Grandeur & Rôle\\
+\midrule
+
+Images caméra &
+Détection et suivi de la cible visuelle\\
+
+Coordonnées $(u,v)$ &
+Position du point dans l'image\\
+
+Paramètres intrinsèques &
+Conversion des pixels en coordonnées
+normalisées $(x,y)$\\
+
+Position Vicon &
+Référence de position du drone\\
+
+Orientation Vicon &
+Transformation entre les repères\\
+
+Vitesses $v,\omega$ &
+Entrées du modèle d'observation\\
+
+Horodatages &
+Synchronisation des mesures\\
+
+\bottomrule
+\end{tabularx}
+\caption{Grandeurs nécessaires
+à la validation expérimentale.}
+\end{table}
+
+Les vitesses de la caméra devront
+être exprimées dans son propre repère.
+
+Si les vitesses sont obtenues à partir
+des poses Vicon, cette utilisation
+devra être clairement distinguée
+de l'emploi de Vicon comme référence
+de profondeur.
+
+% ========================================
+\section{Préparation de l'expérience}
+% ========================================
+
+Avant les essais, les opérations
+suivantes seront réalisées :
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item Vérifier la connexion
+    et le niveau de batterie du drone.
+
+    \item Calibrer ou vérifier
+    les paramètres intrinsèques
+    de la caméra.
+
+    \item Définir les repères
+    monde, drone, caméra et Vicon.
+
+    \item Déterminer la transformation
+    rigide entre le repère du drone
+    et celui de la caméra.
+
+    \item Positionner une cible
+    visuelle fixe et identifiable.
+
+    \item Vérifier la visibilité
+    de la cible dans les images.
+
+    \item Mettre en place
+    l'horodatage des acquisitions.
+
+    \item Prévoir une zone de vol
+    dégagée et un arrêt d'urgence.
+\end{enumerate}
+
+% ========================================
+\section{Trajectoires envisagées}
+% ========================================
+
+Trois scénarios sont proposés.
+
+\subsection{Essai A : translation latérale}
+
+Le drone effectue une translation
+latérale contrôlée tout en
+conservant la cible dans
+le champ de vision.
+
+Ce mouvement doit créer une
+variation de la position du point
+dans l'image, informative
+pour l'estimation de profondeur.
+
+\subsection{Essai B : translation longitudinale}
+
+Le drone réalise une translation
+modérée selon l'axe optique
+de la caméra.
+
+Cet essai permet d'étudier
+l'influence de la vitesse
+longitudinale sur la dynamique
+de la profondeur inverse.
+
+Une distance de sécurité
+suffisante avec la cible
+sera maintenue.
+
+\subsection{Essai C : rotation quasi pure}
+
+Le drone effectue un mouvement
+principalement rotationnel,
+avec une translation aussi
+faible que possible.
+
+Ce scénario sert à étudier
+une situation défavorable
+à l'observabilité de profondeur.
+
+Une rotation pure autour du
+centre optique ne fournit
+pas d'information de profondeur
+pour un point fixe.
+
+% ========================================
+\section{Chaîne de traitement}
+% ========================================
+
+Les données seront traitées
+selon les étapes suivantes :
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item Acquisition des images
+    et des poses Vicon.
+
+    \item Synchronisation
+    temporelle des mesures.
+
+    \item Détection et suivi
+    du point visuel.
+
+    \item Conversion des pixels
+    en coordonnées normalisées.
+
+    \item Reconstruction des
+    vitesses caméra.
+
+    \item Calcul des paramètres
+    quasi-LPV.
+
+    \item Exécution de l'observateur
+    polytopique hors ligne.
+
+    \item Comparaison avec la
+    référence géométrique.
+\end{enumerate}
+
+% ========================================
+\section{Référence de profondeur Vicon}
+% ========================================
+
+Soient :
+
+\begin{equation}
+P_w\in\mathbb{R}^3
+\end{equation}
+
+la position connue du point fixe
+dans le repère monde, et
+
+\begin{equation}
+p_{wc}\in\mathbb{R}^3,
+\qquad
+R_{wc}\in SO(3)
+\end{equation}
+
+la position et l'orientation
+de la caméra dans ce repère.
+
+Les coordonnées du point
+dans le repère caméra sont :
+
+\begin{equation}
+P_c=R_{wc}^{T}(P_w-p_{wc}).
+\end{equation}
+
+En notant $Z_{\mathrm{ref}}$
+la troisième composante de $P_c$,
+on définit :
+
+\begin{equation}
+\boxed{
+\chi_{\mathrm{ref}}
+=\frac{1}{Z_{\mathrm{ref}}}
+}.
+\end{equation}
+
+Cette référence sera calculée
+uniquement pour évaluer
+les résultats de l'observateur.
+
+Elle ne sera pas injectée comme
+mesure de profondeur dans
+la correction de l'observateur.
+
+% ========================================
+\section{Critères d'évaluation}
+% ========================================
+
+L'erreur d'estimation est :
+
+\begin{equation}
+e_\chi(t)=
+\chi_{\mathrm{ref}}(t)-\hat\chi(t).
+\end{equation}
+
+La précision sera quantifiée
+par l'erreur quadratique moyenne :
+
+\begin{equation}
+\mathrm{RMSE}_\chi=
+\sqrt{
+\frac{1}{N}
+\sum_{k=1}^{N}
+\left(
+\chi_{\mathrm{ref},k}
+-\hat\chi_k
+\right)^2
+}.
+\end{equation}
+
+Les indicateurs complémentaires
+seront :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item l'erreur absolue moyenne ;
+    \item l'erreur finale ;
+    \item le temps de convergence ;
+    \item le pourcentage de points
+    visuels correctement suivis ;
+    \item la sensibilité au bruit
+    et aux pertes de détection.
+\end{itemize}
+
+Les performances seront comparées
+entre les trois trajectoires.
+
+% ========================================
+\section{Sécurité et limites}
+% ========================================
+
+Les essais seront effectués
+dans une zone autorisée et
+dégagée, sous supervision.
+
+Les trajectoires devront
+respecter les limites
+de vitesse et d'espace
+de la plateforme.
+
+Les difficultés anticipées sont :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item perte de visibilité
+    du point suivi ;
+    \item erreurs de synchronisation ;
+    \item imprécision de calibration ;
+    \item bruit sur les vitesses ;
+    \item excitation insuffisante ;
+    \item sortie du domaine
+    polytopique admissible.
+\end{itemize}
+
+% ========================================
+\section{Résultats attendus}
+% ========================================
+
+Les résultats attendus sont :
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item des acquisitions
+    synchronisées et exploitables ;
+
+    \item une profondeur inverse
+    de référence reconstruite
+    géométriquement ;
+
+    \item des courbes comparant
+    $\hat\chi$ et
+    $\chi_{\mathrm{ref}}$ ;
+
+    \item une évaluation des
+    performances selon le
+    type de mouvement ;
+
+    \item une analyse des limites
+    de l'observateur.
+\end{enumerate}
+
+% ========================================
+\section{Conclusion}
+% ========================================
+
+Le protocole proposé définit
+les principales étapes nécessaires
+à la validation expérimentale
+de l'observateur polytopique
+de profondeur.
+
+La séparation entre les données
+utilisées par l'observateur
+et la référence Vicon permettra
+d'évaluer les performances
+de l'estimation de manière
+contrôlée.
+
+La réalisation effective
+des essais dépendra de
+la disponibilité de la
+plateforme et de la
+validation du protocole.
+
+\end{document}

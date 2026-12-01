@@ -1,0 +1,378 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage[
+    top=2cm,
+    bottom=2cm,
+    left=2.2cm,
+    right=2.2cm
+]{geometry}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{bleufonce}{RGB}{25,55,95}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Projet P1 -- SFM}
+\fancyhead[R]{Jalon J1}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Université Paris-Saclay}\\[0.2cm]
+Master 2 -- Systèmes Automatiques Mobiles\\[0.8cm]
+
+{\LARGE\bfseries
+Reproduction des résultats numériques}\\[0.3cm]
+
+{\large
+Observateur polytopique de profondeur}\\[0.2cm]
+
+{\large
+Jalon J1 -- Projet P1}\\[0.5cm]
+
+\end{center}
+
+\vspace{0.5cm}
+
+\section{Objectif}
+
+Ce document présente la reproduction
+des résultats numériques des chapitres
+1 et 2 à partir des programmes MATLAB
+fournis.
+
+L'analyse porte sur la validité de la
+représentation Takagi--Sugeno, la
+faisabilité des LMI et la convergence
+de l'observateur de profondeur.
+
+\section{Environnement de simulation}
+
+Les calculs ont été réalisés avec
+MATLAB R2022b, YALMIP et SeDuMi 1.3.7.
+
+Les programmes ont été exécutés sans
+modifier les équations des modèles
+fournis.
+
+\section{Chapitre 1 :
+validation du modèle polytopique}
+
+\subsection{Comparaison des modèles}
+
+Le programme compare la cinématique
+non linéaire (N), la représentation
+Takagi--Sugeno (T) et la référence
+géométrique (G).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Scénario & Erreur N--T &
+Erreur N--G en $x$ & Domaine\\
+\midrule
+S1 & $1.09\,10^{-15}$ &
+$1.28\,10^{-11}$ & Respecté\\
+S2 & $5.55\,10^{-16}$ &
+$1.86\,10^{-10}$ & Respecté\\
+S3 & $2.22\,10^{-15}$ &
+$1.86\,10^{-10}$ & Violé\\
+\bottomrule
+\end{tabular}
+\caption{Résultats avec
+$\mathrm{RelTol}=10^{-10}$.
+L'erreur N--T est le maximum
+sur les trois états.}
+\end{table}
+
+Les écarts entre les modèles N et T
+restent de l'ordre de la précision
+machine. Cela confirme la reconstruction
+algébrique exacte du modèle non linéaire
+par la représentation TS.
+
+\subsection{Influence de la tolérance}
+
+Pour le scénario S2, l'erreur maximale
+entre N et G sur la coordonnée $x$
+passe de $2.983\,10^{-3}$ à
+$1.860\,10^{-10}$ lorsque la tolérance
+relative passe de $10^{-3}$ à $10^{-10}$.
+
+Cette diminution montre l'influence
+de la précision d'intégration numérique.
+
+\subsection{Violation du domaine polytopique}
+
+Pour le scénario S3, on obtient :
+
+\begin{equation}
+\min_i h_i=-0.8101,
+\end{equation}
+
+et :
+
+\begin{equation}
+\max_t\left|
+\sum_{i=1}^{8}h_i(t)-1
+\right|=5.55\,10^{-16}.
+\end{equation}
+
+La somme des poids reste égale à
+l'unité, mais leur positivité n'est
+plus garantie.
+
+La reconstruction algébrique reste
+exacte, tandis que la propriété
+de convexité est perdue.
+
+\subsection{Analyse graphique des simulations}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch1_s2_chi.png}
+    \caption{Scénario S2 : comparaison
+    de la profondeur inverse entre les
+    modèles géométrique, non linéaire et TS.}
+    \label{fig:ch1_chi}
+\end{figure}
+
+La figure~\ref{fig:ch1_chi} montre
+la concordance des trois modèles.
+Les trajectoires non linéaire et TS
+se superposent à la précision numérique
+près. La référence géométrique présente
+également un excellent accord lorsque
+la tolérance d'intégration est réduite.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch1_s2_erreurs.png}
+    \caption{Scénario S2 : évolution
+    des écarts entre modèles pour
+    différentes tolérances numériques.}
+    \label{fig:ch1_erreurs}
+\end{figure}
+
+La figure~\ref{fig:ch1_erreurs}
+illustre la sensibilité de l'écart
+entre le modèle dynamique et la
+référence géométrique à la précision
+du solveur numérique.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch1_s3_poids.png}
+    \caption{Scénario S3 : évolution
+    du poids polytopique minimal.}
+    \label{fig:ch1_poids}
+\end{figure}
+
+La figure~\ref{fig:ch1_poids}
+met en évidence des valeurs négatives
+du poids minimal.
+
+Bien que la somme des poids reste
+égale à l'unité, la représentation
+ne constitue plus une combinaison
+convexe des matrices sommets.
+
+L'identité algébrique du modèle TS
+reste vérifiée, mais les garanties
+fondées sur la convexité ne sont
+plus applicables hors du domaine
+considéré.
+
+\section{Chapitre 2 :
+synthèse LMI et observateur}
+
+\subsection{Faisabilité des LMI}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Essai & Code solveur & Faisabilité\\
+\midrule
+L1 & 0 & Oui\\
+L2 & 0 & Oui\\
+L3 & 1 & Non\\
+L4 & 1 & Non\\
+Q1 & 1 & Non\\
+Q2 & 0 & Oui\\
+Q3 & 1 & Non\\
+\bottomrule
+\end{tabular}
+\caption{Diagnostics retournés
+par YALMIP et SeDuMi.}
+\end{table}
+
+Le cas L2 reste faisable lorsque
+les matrices d'injection sont nulles.
+Cette observation souligne les limites
+de la formulation LMI relâchée.
+
+Les avertissements de déficience de
+rang signalés par SeDuMi doivent
+également être pris en compte.
+
+\subsection{Convergence de l'observateur}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Variante &
+$|e_\chi(T)|$ &
+$t_{1\%}$ (s)\\
+\midrule
+nominal & $5.551\,10^{-17}$ & 0.95\\
+c01 & $2.387\,10^{-3}$ & 8.71\\
+c10 & $0$ & 0.46\\
+mean & $0.2472$ & Non atteint\\
+ls05 & $2.016\,10^{-12}$ & 1.70\\
+ls2 & $0$ & 1.01\\
+l305 & $0$ & 1.18\\
+l32 & $5.551\,10^{-17}$ & 0.65\\
+crit & $5.551\,10^{-17}$ & 0.88\\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des variantes
+de gains sur l'horizon simulé.}
+\end{table}
+
+La configuration nominale atteint
+le seuil de 1\,\% en 0.95 seconde.
+
+La variante utilisant le gain moyen
+n'atteint pas ce seuil pendant
+l'horizon de simulation.
+
+\subsection{Analyse graphique de l'observateur}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch2_estimation.png}
+    \caption{Évolution de la profondeur
+    inverse réelle et estimée avec
+    les intégrations ode45 et Euler.}
+    \label{fig:ch2_estimation}
+\end{figure}
+
+La figure~\ref{fig:ch2_estimation}
+permet de comparer la profondeur
+inverse réelle et les estimations
+obtenues avec deux méthodes
+d'intégration numérique.
+
+La convergence observée doit être
+interprétée pour les conditions
+initiales et les mouvements
+retenus dans cette simulation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch2_variantes.png}
+    \caption{Comparaison des neuf
+    variantes de gains sur l'erreur
+    de profondeur inverse, en
+    échelle logarithmique.}
+    \label{fig:ch2_variantes}
+\end{figure}
+
+La figure~\ref{fig:ch2_variantes}
+montre que les performances de
+convergence dépendent du choix
+des gains d'observation.
+
+La variante \texttt{mean} conserve
+une erreur importante à la fin
+de l'horizon simulé, contrairement
+à la configuration nominale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/ch2_excitation.png}
+    \caption{Indicateur d'excitation
+    calculé sur une fenêtre glissante.}
+    \label{fig:ch2_pe}
+\end{figure}
+
+L'indicateur d'excitation reste
+positif sur les fenêtres calculées,
+avec une valeur minimale observée
+d'environ 0.290.
+
+Ce résultat est cohérent avec
+la présence d'un mouvement
+informatif pour l'estimation
+de profondeur dans le scénario
+simulé.
+
+\section{Limites et discussion}
+
+Les simulations mettent en évidence
+plusieurs limites :
+
+\begin{itemize}
+\item Les garanties polytopiques
+exigent le respect du domaine
+des paramètres.
+
+\item La faisabilité d'une LMI
+relâchée ne garantit pas
+automatiquement la convergence.
+
+\item Les performances dépendent
+du choix des gains et du mouvement
+de la caméra.
+
+\item Les simulations ne tiennent
+pas lieu de validation expérimentale
+en présence de bruit, d'erreurs
+de calibration et de délais.
+\end{itemize}
+
+\section{Conclusion}
+
+La reproduction numérique confirme
+la cohérence entre le modèle non
+linéaire et sa représentation TS.
+
+Les essais LMI mettent en évidence
+les conditions et limites de
+faisabilité des certificats étudiés.
+
+La validation expérimentale future
+devra comparer les estimations de
+profondeur à une référence indépendante
+obtenue avec Vicon.
+
+\end{document}
+
